@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:ar_flutter_plugin_plus/ar_flutter_plugin_plus.dart';
+import 'package:ar_flutter_plugin_plus/datatypes/config_planedetection.dart';
+import 'package:ar_flutter_plugin_plus/datatypes/hittest_result_types.dart';
 
 class ARScreen extends StatefulWidget {
   const ARScreen({super.key});
@@ -11,6 +13,9 @@ class ARScreen extends StatefulWidget {
 
 class _ARScreenState extends State<ARScreen> {
   ARSessionManager? arSessionManager;
+  ARObjectManager? arObjectManager;
+
+  String message = 'Move your phone slowly to scan a table or floor.';
 
   void onARViewCreated(
     ARSessionManager sessionManager,
@@ -19,6 +24,7 @@ class _ARScreenState extends State<ARScreen> {
     ARLocationManager locationManager,
   ) {
     arSessionManager = sessionManager;
+    arObjectManager = objectManager;
 
     sessionManager.onInitialize(
       showFeaturePoints: true,
@@ -28,6 +34,20 @@ class _ARScreenState extends State<ARScreen> {
     );
 
     objectManager.onInitialize();
+
+    sessionManager.onPlaneOrPointTap = (hits) {
+      if (hits.isEmpty) return;
+
+      final planeFound = hits.any(
+        (hit) => hit.type == ARHitTestResultType.plane,
+      );
+
+      if (planeFound && mounted) {
+        setState(() {
+          message = 'Surface detected! 3D animal placement is next.';
+        });
+      }
+    };
   }
 
   @override
@@ -56,18 +76,18 @@ class _ARScreenState extends State<ARScreen> {
             right: 16,
             bottom: 25,
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: Colors.black87,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Text(
-                'Move your phone slowly to scan a table or floor. '
-                'Look for detected surfaces!',
+              child: Text(
+                message,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
