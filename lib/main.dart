@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'screens/ar_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -112,7 +113,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-
               Expanded(
                 child: GridView.builder(
                   itemCount: categories.length,
@@ -235,11 +235,10 @@ class CategoryScreen extends StatelessWidget {
               const SizedBox(height: 28),
               FilledButton.icon(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'AR learning will be added in the next milestone!',
-                      ),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ARScreen(),
                     ),
                   );
                 },
