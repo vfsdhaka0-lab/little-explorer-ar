@@ -47,6 +47,39 @@ class _ARScreenState extends State<ARScreen> {
     'dinosaur': 'Dinosaur',
   };
 
+  final Map<String, Map<String, String>> animalInfo = {
+    'lion': {
+      'emoji': '🦁',
+      'habitat': 'African grasslands and savannas',
+      'food': 'Meat. Lions hunt animals such as zebras.',
+      'fact': 'A lion is called the king of the jungle, but it usually lives in grasslands.',
+    },
+    'elephant': {
+      'emoji': '🐘',
+      'habitat': 'African and Asian forests and grasslands',
+      'food': 'Grass, leaves, bark and fruit.',
+      'fact': 'An elephant uses its long trunk to smell, drink and pick up food.',
+    },
+    'tiger': {
+      'emoji': '🐅',
+      'habitat': 'Forests, grasslands and wetlands in Asia',
+      'food': 'Meat. Tigers hunt animals such as deer and wild pigs.',
+      'fact': 'Every tiger has a unique pattern of stripes.',
+    },
+    'giraffe': {
+      'emoji': '🦒',
+      'habitat': 'African savannas and open woodlands',
+      'food': 'Leaves, especially from acacia trees.',
+      'fact': 'A giraffe is the tallest living land animal.',
+    },
+    'dinosaur': {
+      'emoji': '🦖',
+      'habitat': 'Dinosaurs lived in many habitats around the world.',
+      'food': 'It depends on the dinosaur. Some ate plants and others ate meat.',
+      'fact': 'Most dinosaurs lived millions of years ago. Birds are living descendants of theropod dinosaurs.',
+    },
+  };
+
   Future<String> _copyModel(String animal) async {
     final directory = await getApplicationDocumentsDirectory();
     final modelFile = File('${directory.path}/$animal.glb');
@@ -66,6 +99,97 @@ class _ARScreenState extends State<ARScreen> {
     }
 
     return modelFile.path;
+  }
+
+  void _showAnimalInfo() {
+    final info = animalInfo[selectedAnimal]!;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Text(
+                    info['emoji']!,
+                    style: const TextStyle(fontSize: 64),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: Text(
+                    animals[selectedAnimal]!,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _infoSection(
+                  context,
+                  Icons.public,
+                  'Where does it live?',
+                  info['habitat']!,
+                ),
+                _infoSection(
+                  context,
+                  Icons.restaurant,
+                  'What does it eat?',
+                  info['food']!,
+                ),
+                _infoSection(
+                  context,
+                  Icons.lightbulb,
+                  'Fun fact',
+                  info['fact']!,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _infoSection(
+    BuildContext context,
+    IconData icon,
+    String heading,
+    String description,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 28, color: Colors.green),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  heading,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  description,
+                  style: const TextStyle(fontSize: 15),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _onARViewCreated(
@@ -100,9 +224,12 @@ class _ARScreenState extends State<ARScreen> {
     );
 
     if (planeHits.isEmpty) {
-      setState(() {
-        message = 'No flat surface found. Move your phone and try again.';
-      });
+      if (mounted) {
+        setState(() {
+          message =
+              'No flat surface found. Move your phone and try again.';
+        });
+      }
       return;
     }
 
@@ -192,7 +319,6 @@ class _ARScreenState extends State<ARScreen> {
             planeDetectionConfig:
                 PlaneDetectionConfig.horizontal,
           ),
-
           Positioned(
             top: 16,
             left: 16,
@@ -200,37 +326,50 @@ class _ARScreenState extends State<ARScreen> {
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 12,
                   vertical: 8,
                 ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: selectedAnimal,
-                    isExpanded: true,
-                    hint: const Text('Choose an animal'),
-                    items: animals.entries.map((entry) {
-                      return DropdownMenuItem<String>(
-                        value: entry.key,
-                        child: Text(entry.value),
-                      );
-                    }).toList(),
-                    onChanged: placing
-                        ? null
-                        : (value) {
-                            if (value != null) {
-                              setState(() {
-                                selectedAnimal = value;
-                                message =
-                                    'Selected ${animals[value]}. Tap a flat surface to place it.';
-                              });
-                            }
-                          },
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedAnimal,
+                          isExpanded: true,
+                          items: animals.entries.map((entry) {
+                            return DropdownMenuItem<String>(
+                              value: entry.key,
+                              child: Text(entry.value),
+                            );
+                          }).toList(),
+                          onChanged: placing
+                              ? null
+                              : (value) {
+                                  if (value != null) {
+                                    setState(() {
+                                      selectedAnimal = value;
+                                      message =
+                                          'Selected ${animals[value]}. Tap a flat surface to place it.';
+                                    });
+                                  }
+                                },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Learn about this animal',
+                      onPressed: _showAnimalInfo,
+                      icon: const Icon(
+                        Icons.menu_book,
+                        size: 28,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-
           Positioned(
             left: 16,
             right: 16,
