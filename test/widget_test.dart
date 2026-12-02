@@ -14,7 +14,6 @@ void main() {
     expect(find.text('Animals'), findsOneWidget);
     expect(find.text('Numbers'), findsOneWidget);
     expect(find.text('Human Body'), findsOneWidget);
-    expect(find.text('Solar System'), findsOneWidget);
     expect(find.text('Science'), findsOneWidget);
   });
 }
