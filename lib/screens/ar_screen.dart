@@ -4,12 +4,20 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+
 import 'package:ar_flutter_plugin_plus/ar_flutter_plugin_plus.dart';
 import 'package:ar_flutter_plugin_plus/datatypes/config_planedetection.dart';
 import 'package:ar_flutter_plugin_plus/datatypes/hittest_result_types.dart';
 import 'package:ar_flutter_plugin_plus/datatypes/node_types.dart';
+import 'package:ar_flutter_plugin_plus/managers/ar_anchor_manager.dart';
+import 'package:ar_flutter_plugin_plus/managers/ar_location_manager.dart';
+import 'package:ar_flutter_plugin_plus/managers/ar_object_manager.dart';
+import 'package:ar_flutter_plugin_plus/managers/ar_session_manager.dart';
 import 'package:ar_flutter_plugin_plus/models/ar_anchor.dart';
+import 'package:ar_flutter_plugin_plus/models/ar_hittest_result.dart';
 import 'package:ar_flutter_plugin_plus/models/ar_node.dart';
+import 'package:ar_flutter_plugin_plus/widgets/ar_view.dart';
+
 import 'package:vector_math/vector_math_64.dart' as vector;
 
 class ARScreen extends StatefulWidget {
@@ -25,7 +33,9 @@ class _ARScreenState extends State<ARScreen> {
   ARAnchorManager? arAnchorManager;
 
   bool placing = false;
-  String message = 'Move your phone slowly to find a flat surface.';
+
+  String message =
+      'Move your phone slowly to find a flat surface.';
 
   Future<String> _copyLionModel() async {
     final directory = await getApplicationDocumentsDirectory();
@@ -33,6 +43,7 @@ class _ARScreenState extends State<ARScreen> {
 
     if (!await lionFile.exists()) {
       final data = await rootBundle.load('assets/models/lion.glb');
+
       await lionFile.writeAsBytes(
         data.buffer.asUint8List(
           data.offsetInBytes,
@@ -49,7 +60,7 @@ class _ARScreenState extends State<ARScreen> {
     ARSessionManager sessionManager,
     ARObjectManager objectManager,
     ARAnchorManager anchorManager,
-    dynamic locationManager,
+    ARLocationManager locationManager,
   ) {
     arSessionManager = sessionManager;
     arObjectManager = objectManager;
@@ -63,6 +74,7 @@ class _ARScreenState extends State<ARScreen> {
     );
 
     objectManager.onInitialize();
+
     sessionManager.onPlaneOrPointTap = _onPlaneTapped;
   }
 
@@ -76,9 +88,12 @@ class _ARScreenState extends State<ARScreen> {
     );
 
     if (planeHits.isEmpty) {
-      setState(() {
-        message = 'No flat surface found. Move your phone and try again.';
-      });
+      if (mounted) {
+        setState(() {
+          message =
+              'No flat surface found. Move your phone and try again.';
+        });
+      }
       return;
     }
 
@@ -120,13 +135,18 @@ class _ARScreenState extends State<ARScreen> {
         throw Exception('Could not place the lion model.');
       }
 
-      setState(() {
-        message = 'Lion placed! Tap another surface to place it again.';
-      });
+      if (mounted) {
+        setState(() {
+          message =
+              'Lion placed! Tap another surface to place it again.';
+        });
+      }
     } catch (error) {
-      setState(() {
-        message = 'Could not place lion: $error';
-      });
+      if (mounted) {
+        setState(() {
+          message = 'Could not place lion: $error';
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -152,7 +172,8 @@ class _ARScreenState extends State<ARScreen> {
         children: [
           ARView(
             onARViewCreated: _onARViewCreated,
-            planeDetectionConfig: PlaneDetectionConfig.horizontal,
+            planeDetectionConfig:
+                PlaneDetectionConfig.horizontal,
           ),
           Positioned(
             left: 16,
