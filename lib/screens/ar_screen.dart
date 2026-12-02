@@ -1,7 +1,10 @@
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:ar_flutter_plugin_plus/ar_flutter_plugin_plus.dart';
-import 'package:ar_flutter_plugin_plus/datatypes/anchor_types.dart';
 import 'package:ar_flutter_plugin_plus/datatypes/config_planedetection.dart';
 import 'package:ar_flutter_plugin_plus/datatypes/hittest_result_types.dart';
 import 'package:ar_flutter_plugin_plus/datatypes/node_types.dart';
@@ -21,62 +24,71 @@ class _ARScreenState extends State<ARScreen> {
   ARObjectManager? arObjectManager;
   ARAnchorManager? arAnchorManager;
 
-  ARNode? lionNode;
-  ARPlaneAnchor? lionAnchor;
+  bool placing = false;
+  String message = 'Move your phone slowly to find a flat surface.';
 
-  String message = 'Move your phone slowly to scan a table or floor.';
+  Future<String> _copyLionModel() async {
+    final directory = await getApplicationDocumentsDirectory();
+    final lionFile = File('${directory.path}/lion.glb');
 
-  bool isPlacing = false;
+    if (!await lionFile.exists()) {
+      final data = await rootBundle.load('assets/models/lion.glb');
+      await lionFile.writeAsBytes(
+        data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        ),
+        flush: true,
+      );
+    }
 
-  void onARViewCreated(
+    return lionFile.path;
+  }
+
+  void _onARViewCreated(
     ARSessionManager sessionManager,
     ARObjectManager objectManager,
     ARAnchorManager anchorManager,
-    ARLocationManager locationManager,
+    dynamic locationManager,
   ) {
     arSessionManager = sessionManager;
     arObjectManager = objectManager;
     arAnchorManager = anchorManager;
 
     sessionManager.onInitialize(
-      showFeaturePoints: true,
+      showFeaturePoints: false,
       showPlanes: true,
       showWorldOrigin: false,
       handleTaps: true,
     );
 
     objectManager.onInitialize();
-
-    sessionManager.onPlaneOrPointTap = onPlaneTapped;
+    sessionManager.onPlaneOrPointTap = _onPlaneTapped;
   }
 
-  Future<void> onPlaneTapped(
+  Future<void> _onPlaneTapped(
     List<ARHitTestResult> hits,
   ) async {
-    if (isPlacing || lionNode != null) return;
+    if (placing) return;
 
     final planeHits = hits.where(
       (hit) => hit.type == ARHitTestResultType.plane,
     );
 
     if (planeHits.isEmpty) {
-      if (mounted) {
-        setState(() {
-          message = 'No surface found. Scan the floor or table again.';
-        });
-      }
+      setState(() {
+        message = 'No flat surface found. Move your phone and try again.';
+      });
       return;
     }
 
-    isPlacing = true;
-
-    if (mounted) {
-      setState(() {
-        message = 'Placing your lion...';
-      });
-    }
+    setState(() {
+      placing = true;
+      message = 'Placing your lion...';
+    });
 
     try {
+      final modelPath = await _copyLionModel();
       final hit = planeHits.first;
 
       final anchor = ARPlaneAnchor(
@@ -90,60 +102,37 @@ class _ARScreenState extends State<ARScreen> {
         throw Exception('Could not create surface anchor.');
       }
 
-      lionAnchor = anchor;
-
-      final node = ARNode(
-        type: NodeType.localGLB,
-        uri: 'assets/models/lion.glb',
+      final lion = ARNode(
+        type: NodeType.fileSystemAppFolderGLB,
+        uri: modelPath,
         scale: vector.Vector3(0.2, 0.2, 0.2),
         position: vector.Vector3(0.0, 0.0, 0.0),
         rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0),
       );
 
       final nodeAdded = await arObjectManager!.addNode(
-        node,
+        lion,
         planeAnchor: anchor,
       );
 
       if (nodeAdded != true) {
         await arAnchorManager!.removeAnchor(anchor);
-        lionAnchor = null;
-        throw Exception('Could not load the lion model.');
+        throw Exception('Could not place the lion model.');
       }
 
-      lionNode = node;
-
-      if (mounted) {
-        setState(() {
-          message = 'Meet Leo the Lion! 🦁';
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          message = 'Could not place lion. Please try again.';
-        });
-      }
-    } finally {
-      isPlacing = false;
-    }
-  }
-
-  Future<void> removeLion() async {
-    if (lionNode != null) {
-      await arObjectManager?.removeNode(lionNode!);
-      lionNode = null;
-    }
-
-    if (lionAnchor != null) {
-      await arAnchorManager?.removeAnchor(lionAnchor!);
-      lionAnchor = null;
-    }
-
-    if (mounted) {
       setState(() {
-        message = 'Scan a surface and tap to place Leo again.';
+        message = 'Lion placed! Tap another surface to place it again.';
       });
+    } catch (error) {
+      setState(() {
+        message = 'Could not place lion: $error';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          placing = false;
+        });
+      }
     }
   }
 
@@ -157,50 +146,27 @@ class _ARScreenState extends State<ARScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Meet Leo the Lion 🦁'),
-        backgroundColor: const Color(0xFF7655D9),
-        foregroundColor: Colors.white,
+        title: const Text('AR Animal Learning'),
       ),
       body: Stack(
         children: [
           ARView(
-            onARViewCreated: onARViewCreated,
-            planeDetectionConfig:
-                PlaneDetectionConfig.horizontalAndVertical,
+            onARViewCreated: _onARViewCreated,
+            planeDetectionConfig: PlaneDetectionConfig.horizontal,
           ),
           Positioned(
             left: 16,
             right: 16,
-            bottom: 25,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.black87,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+            bottom: 24,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16),
                 ),
-                if (lionNode != null) ...[
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: removeLion,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Place Lion Again'),
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ],
