@@ -37,14 +37,26 @@ class _ARScreenState extends State<ARScreen> {
   String message =
       'Move your phone slowly to find a flat surface.';
 
-  Future<String> _copyLionModel() async {
+  String selectedAnimal = 'lion';
+
+  final Map<String, String> animals = {
+    'lion': 'Lion',
+    'elephant': 'Elephant',
+    'tiger': 'Tiger',
+    'giraffe': 'Giraffe',
+    'dinosaur': 'Dinosaur',
+  };
+
+  Future<String> _copyModel(String animal) async {
     final directory = await getApplicationDocumentsDirectory();
-    final lionFile = File('${directory.path}/lion.glb');
+    final modelFile = File('${directory.path}/$animal.glb');
 
-    if (!await lionFile.exists()) {
-      final data = await rootBundle.load('assets/models/lion.glb');
+    if (!await modelFile.exists()) {
+      final data = await rootBundle.load(
+        'assets/models/$animal.glb',
+      );
 
-      await lionFile.writeAsBytes(
+      await modelFile.writeAsBytes(
         data.buffer.asUint8List(
           data.offsetInBytes,
           data.lengthInBytes,
@@ -53,7 +65,7 @@ class _ARScreenState extends State<ARScreen> {
       );
     }
 
-    return lionFile.path;
+    return modelFile.path;
   }
 
   void _onARViewCreated(
@@ -88,22 +100,19 @@ class _ARScreenState extends State<ARScreen> {
     );
 
     if (planeHits.isEmpty) {
-      if (mounted) {
-        setState(() {
-          message =
-              'No flat surface found. Move your phone and try again.';
-        });
-      }
+      setState(() {
+        message = 'No flat surface found. Move your phone and try again.';
+      });
       return;
     }
 
     setState(() {
       placing = true;
-      message = 'Placing your lion...';
+      message = 'Placing ${animals[selectedAnimal]}...';
     });
 
     try {
-      final modelPath = await _copyLionModel();
+      final modelPath = await _copyModel(selectedAnimal);
       final hit = planeHits.first;
 
       final anchor = ARPlaneAnchor(
@@ -117,34 +126,42 @@ class _ARScreenState extends State<ARScreen> {
         throw Exception('Could not create surface anchor.');
       }
 
-      final lion = ARNode(
+      final modelScale = selectedAnimal == 'giraffe'
+          ? 0.15
+          : 0.2;
+
+      final animalNode = ARNode(
         type: NodeType.fileSystemAppFolderGLB,
         uri: modelPath,
-        scale: vector.Vector3(0.2, 0.2, 0.2),
+        scale: vector.Vector3(
+          modelScale,
+          modelScale,
+          modelScale,
+        ),
         position: vector.Vector3(0.0, 0.0, 0.0),
         rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0),
       );
 
       final nodeAdded = await arObjectManager!.addNode(
-        lion,
+        animalNode,
         planeAnchor: anchor,
       );
 
       if (nodeAdded != true) {
         await arAnchorManager!.removeAnchor(anchor);
-        throw Exception('Could not place the lion model.');
+        throw Exception('Could not place the animal model.');
       }
 
       if (mounted) {
         setState(() {
           message =
-              'Lion placed! Tap another surface to place it again.';
+              '${animals[selectedAnimal]} placed! Choose another animal or tap another surface.';
         });
       }
     } catch (error) {
       if (mounted) {
         setState(() {
-          message = 'Could not place lion: $error';
+          message = 'Could not place animal: $error';
         });
       }
     } finally {
@@ -175,6 +192,45 @@ class _ARScreenState extends State<ARScreen> {
             planeDetectionConfig:
                 PlaneDetectionConfig.horizontal,
           ),
+
+          Positioned(
+            top: 16,
+            left: 16,
+            right: 16,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedAnimal,
+                    isExpanded: true,
+                    hint: const Text('Choose an animal'),
+                    items: animals.entries.map((entry) {
+                      return DropdownMenuItem<String>(
+                        value: entry.key,
+                        child: Text(entry.value),
+                      );
+                    }).toList(),
+                    onChanged: placing
+                        ? null
+                        : (value) {
+                            if (value != null) {
+                              setState(() {
+                                selectedAnimal = value;
+                                message =
+                                    'Selected ${animals[value]}. Tap a flat surface to place it.';
+                              });
+                            }
+                          },
+                  ),
+                ),
+              ),
+            ),
+          ),
+
           Positioned(
             left: 16,
             right: 16,
