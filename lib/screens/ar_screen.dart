@@ -52,31 +52,38 @@ class _ARScreenState extends State<ARScreen> {
       'emoji': '🦁',
       'habitat': 'African grasslands and savannas',
       'food': 'Meat. Lions hunt animals such as zebras.',
-      'fact': 'A lion is called the king of the jungle, but it usually lives in grasslands.',
+      'fact':
+          'A lion is called the king of the jungle, but it usually lives in grasslands.',
     },
     'elephant': {
       'emoji': '🐘',
       'habitat': 'African and Asian forests and grasslands',
       'food': 'Grass, leaves, bark and fruit.',
-      'fact': 'An elephant uses its long trunk to smell, drink and pick up food.',
+      'fact':
+          'An elephant uses its long trunk to smell, drink and pick up food.',
     },
     'tiger': {
       'emoji': '🐅',
       'habitat': 'Forests, grasslands and wetlands in Asia',
       'food': 'Meat. Tigers hunt animals such as deer and wild pigs.',
-      'fact': 'Every tiger has a unique pattern of stripes.',
+      'fact':
+          'Every tiger has a unique pattern of stripes.',
     },
     'giraffe': {
       'emoji': '🦒',
       'habitat': 'African savannas and open woodlands',
       'food': 'Leaves, especially from acacia trees.',
-      'fact': 'A giraffe is the tallest living land animal.',
+      'fact':
+          'A giraffe is the tallest living land animal.',
     },
     'dinosaur': {
       'emoji': '🦖',
-      'habitat': 'Dinosaurs lived in many habitats around the world.',
-      'food': 'It depends on the dinosaur. Some ate plants and others ate meat.',
-      'fact': 'Most dinosaurs lived millions of years ago. Birds are living descendants of theropod dinosaurs.',
+      'habitat':
+          'Dinosaurs lived in many habitats around the world.',
+      'food':
+          'It depends on the dinosaur. Some ate plants and others ate meat.',
+      'fact':
+          'Most dinosaurs lived millions of years ago. Birds are living descendants of theropod dinosaurs.',
     },
   };
 
@@ -111,7 +118,12 @@ class _ARScreenState extends State<ARScreen> {
       builder: (context) {
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+            padding: const EdgeInsets.fromLTRB(
+              24,
+              8,
+              24,
+              32,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -125,7 +137,8 @@ class _ARScreenState extends State<ARScreen> {
                 Center(
                   child: Text(
                     animals[selectedAnimal]!,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    style:
+                        Theme.of(context).textTheme.headlineMedium,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -166,7 +179,11 @@ class _ARScreenState extends State<ARScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 28, color: Colors.green),
+          Icon(
+            icon,
+            size: 28,
+            color: Colors.green,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -265,8 +282,19 @@ class _ARScreenState extends State<ARScreen> {
           modelScale,
           modelScale,
         ),
-        position: vector.Vector3(0.0, 0.0, 0.0),
-        rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0),
+        position: vector.Vector3(
+          0.0,
+          0.0,
+          0.0,
+        ),
+
+        // Rotate the animal 180 degrees around the vertical axis.
+        rotation: vector.Vector4(
+          0.0,
+          1.0,
+          0.0,
+          3.14159265359,
+        ),
       );
 
       final nodeAdded = await arObjectManager!.addNode(
