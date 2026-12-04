@@ -51,27 +51,31 @@ class _ARScreenState extends State<ARScreen> {
   final Map<String, Map<String, String>> animalInfo = {
     'lion': {
       'emoji': '🦁',
-      'habitat': 'African grasslands and savannas',
-      'food': 'Meat. Lions hunt animals such as zebras.',
+      'subtitle': 'African Lion',
+      'habitat': 'Savannas and grasslands of Africa',
+      'food': 'Meat, including zebras and other animals.',
       'fact':
-          'A lion is called the king of the jungle, but it usually lives in grasslands.',
+          'Lions are social animals that live in groups called prides.',
     },
     'elephant': {
       'emoji': '🐘',
+      'subtitle': 'The Gentle Giant',
       'habitat': 'African and Asian forests and grasslands',
       'food': 'Grass, leaves, bark and fruit.',
       'fact':
-          'An elephant uses its long trunk to smell, drink and pick up food.',
+          'An elephant uses its trunk to smell, drink and pick up food.',
     },
     'tiger': {
       'emoji': '🐅',
+      'subtitle': 'The Striped Hunter',
       'habitat': 'Forests, grasslands and wetlands in Asia',
-      'food': 'Meat. Tigers hunt animals such as deer and wild pigs.',
+      'food': 'Meat, including deer and wild pigs.',
       'fact':
           'Every tiger has a unique pattern of stripes.',
     },
     'giraffe': {
       'emoji': '🦒',
+      'subtitle': 'The Tallest Land Animal',
       'habitat': 'African savannas and open woodlands',
       'food': 'Leaves, especially from acacia trees.',
       'fact':
@@ -79,10 +83,10 @@ class _ARScreenState extends State<ARScreen> {
     },
     'dinosaur': {
       'emoji': '🦖',
-      'habitat':
-          'Dinosaurs lived in many habitats around the world.',
+      'subtitle': 'Prehistoric Animal',
+      'habitat': 'Many different habitats around the world',
       'food':
-          'It depends on the dinosaur. Some ate plants and others ate meat.',
+          'Some dinosaurs ate plants, while others ate meat.',
       'fact':
           'Most dinosaurs lived millions of years ago. Birds are living descendants of theropod dinosaurs.',
     },
@@ -112,60 +116,124 @@ class _ARScreenState extends State<ARScreen> {
   Widget _learningCard() {
     final info = animalInfo[selectedAnimal]!;
 
-    return Card(
-      elevation: 8,
-      color: Colors.white.withValues(alpha: 0.96),
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF30243D).withValues(alpha: 0.92),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.85),
+          width: 1.3,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 16,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Text(
-                  info['emoji']!,
-                  style: const TextStyle(fontSize: 32),
-                ),
-                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    animals[selectedAnimal]!,
-                    style: const TextStyle(
-                      fontSize: 21,
+                    'ANIMAL FIELD GUIDE',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      fontSize: 9,
                       fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Hide learning card',
+                  tooltip: 'Close learning card',
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  padding: EdgeInsets.zero,
                   onPressed: () {
                     setState(() {
                       showLearningCard = false;
                     });
                   },
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 21,
+                  ),
                 ),
               ],
             ),
-            const Divider(),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Text(
+                  info['emoji']!,
+                  style: const TextStyle(fontSize: 30),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        animals[selectedAnimal]!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        info['subtitle']!,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            _cardDivider(),
             _cardInfo(
               Icons.public,
-              'Habitat',
+              'HABITAT',
               info['habitat']!,
             ),
+            _cardDivider(),
             _cardInfo(
               Icons.restaurant,
-              'Food',
+              'FOOD',
               info['food']!,
             ),
+            _cardDivider(),
             _cardInfo(
-              Icons.lightbulb,
-              'Fun fact',
+              Icons.lightbulb_outline,
+              'FUN FACT',
               info['fact']!,
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _cardDivider() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Container(
+        height: 1,
+        color: Colors.white.withValues(alpha: 0.22),
       ),
     );
   }
@@ -175,39 +243,41 @@ class _ARScreenState extends State<ARScreen> {
     String heading,
     String description,
   ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            icon,
-            size: 20,
-            color: Colors.green.shade700,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: RichText(
-              text: TextSpan(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          color: Colors.white,
+          size: 19,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                heading,
                 style: const TextStyle(
-                  color: Colors.black87,
-                  fontSize: 13,
-                  height: 1.3,
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.8,
                 ),
-                children: [
-                  TextSpan(
-                    text: '$heading: ',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  TextSpan(text: description),
-                ],
               ),
-            ),
+              const SizedBox(height: 4),
+              Text(
+                description,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 11,
+                  height: 1.35,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -336,6 +406,8 @@ class _ARScreenState extends State<ARScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('AR Animal Learning'),
@@ -349,14 +421,14 @@ class _ARScreenState extends State<ARScreen> {
           ),
 
           Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
+            top: 12,
+            left: 12,
+            right: 12,
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: 8,
+                  vertical: 6,
                 ),
                 child: Row(
                   children: [
@@ -385,7 +457,6 @@ class _ARScreenState extends State<ARScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     IconButton(
                       tooltip: showLearningCard
                           ? 'Hide learning card'
@@ -410,14 +481,14 @@ class _ARScreenState extends State<ARScreen> {
 
           if (showLearningCard)
             Positioned(
-              left: 12,
-              right: 12,
-              bottom: 90,
+              top: 105,
+              right: 10,
+              width: screenWidth * 0.53,
               child: SafeArea(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight:
-                        MediaQuery.of(context).size.height * 0.38,
+                        MediaQuery.of(context).size.height * 0.53,
                   ),
                   child: SingleChildScrollView(
                     child: _learningCard(),
@@ -427,16 +498,22 @@ class _ARScreenState extends State<ARScreen> {
             ),
 
           Positioned(
-            left: 16,
-            right: 16,
-            bottom: 24,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 14),
+            left: 12,
+            right: 12,
+            bottom: 12,
+            child: SafeArea(
+              child: Card(
+                color: Colors.black.withValues(alpha: 0.65),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
             ),
