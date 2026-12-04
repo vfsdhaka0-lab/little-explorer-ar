@@ -33,6 +33,7 @@ class _ARScreenState extends State<ARScreen> {
   ARAnchorManager? arAnchorManager;
 
   bool placing = false;
+  bool showLearningCard = false;
 
   String message =
       'Move your phone slowly to find a flat surface.';
@@ -108,100 +109,101 @@ class _ARScreenState extends State<ARScreen> {
     return modelFile.path;
   }
 
-  void _showAnimalInfo() {
+  Widget _learningCard() {
     final info = animalInfo[selectedAnimal]!;
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              24,
-              8,
-              24,
-              32,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Card(
+      elevation: 8,
+      color: Colors.white.withValues(alpha: 0.96),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Center(
-                  child: Text(
-                    info['emoji']!,
-                    style: const TextStyle(fontSize: 64),
-                  ),
+                Text(
+                  info['emoji']!,
+                  style: const TextStyle(fontSize: 32),
                 ),
-                const SizedBox(height: 12),
-                Center(
+                const SizedBox(width: 10),
+                Expanded(
                   child: Text(
                     animals[selectedAnimal]!,
-                    style:
-                        Theme.of(context).textTheme.headlineMedium,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 24),
-                _infoSection(
-                  context,
-                  Icons.public,
-                  'Where does it live?',
-                  info['habitat']!,
-                ),
-                _infoSection(
-                  context,
-                  Icons.restaurant,
-                  'What does it eat?',
-                  info['food']!,
-                ),
-                _infoSection(
-                  context,
-                  Icons.lightbulb,
-                  'Fun fact',
-                  info['fact']!,
+                IconButton(
+                  tooltip: 'Hide learning card',
+                  onPressed: () {
+                    setState(() {
+                      showLearningCard = false;
+                    });
+                  },
+                  icon: const Icon(Icons.close),
                 ),
               ],
             ),
-          ),
-        );
-      },
+            const Divider(),
+            _cardInfo(
+              Icons.public,
+              'Habitat',
+              info['habitat']!,
+            ),
+            _cardInfo(
+              Icons.restaurant,
+              'Food',
+              info['food']!,
+            ),
+            _cardInfo(
+              Icons.lightbulb,
+              'Fun fact',
+              info['fact']!,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _infoSection(
-    BuildContext context,
+  Widget _cardInfo(
     IconData icon,
     String heading,
     String description,
   ) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: 9),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             icon,
-            size: 28,
-            color: Colors.green,
+            size: 20,
+            color: Colors.green.shade700,
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 9),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  heading,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
+            child: RichText(
+              text: TextSpan(
+                style: const TextStyle(
+                  color: Colors.black87,
+                  fontSize: 13,
+                  height: 1.3,
+                ),
+                children: [
+                  TextSpan(
+                    text: '$heading: ',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  description,
-                  style: const TextStyle(fontSize: 15),
-                ),
-              ],
+                  TextSpan(text: description),
+                ],
+              ),
             ),
           ),
         ],
@@ -287,8 +289,6 @@ class _ARScreenState extends State<ARScreen> {
           0.0,
           0.0,
         ),
-
-        // Rotate the animal 180 degrees around the vertical axis.
         rotation: vector.Vector4(
           0.0,
           1.0,
@@ -347,6 +347,7 @@ class _ARScreenState extends State<ARScreen> {
             planeDetectionConfig:
                 PlaneDetectionConfig.horizontal,
           ),
+
           Positioned(
             top: 16,
             left: 16,
@@ -386,10 +387,18 @@ class _ARScreenState extends State<ARScreen> {
                     ),
                     const SizedBox(width: 8),
                     IconButton(
-                      tooltip: 'Learn about this animal',
-                      onPressed: _showAnimalInfo,
-                      icon: const Icon(
-                        Icons.menu_book,
+                      tooltip: showLearningCard
+                          ? 'Hide learning card'
+                          : 'Show learning card',
+                      onPressed: () {
+                        setState(() {
+                          showLearningCard = !showLearningCard;
+                        });
+                      },
+                      icon: Icon(
+                        showLearningCard
+                            ? Icons.menu_book
+                            : Icons.menu_book_outlined,
                         size: 28,
                       ),
                     ),
@@ -398,17 +407,36 @@ class _ARScreenState extends State<ARScreen> {
               ),
             ),
           ),
+
+          if (showLearningCard)
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 90,
+              child: SafeArea(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight:
+                        MediaQuery.of(context).size.height * 0.38,
+                  ),
+                  child: SingleChildScrollView(
+                    child: _learningCard(),
+                  ),
+                ),
+              ),
+            ),
+
           Positioned(
             left: 16,
             right: 16,
             bottom: 24,
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 child: Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16),
+                  style: const TextStyle(fontSize: 14),
                 ),
               ),
             ),
