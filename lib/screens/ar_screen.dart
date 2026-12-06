@@ -40,25 +40,27 @@ class _ARScreenState extends State<ARScreen> {
 
   String selectedAnimal = 'lion';
 
-  // Child-friendly target heights converted into
-  // individual scale factors using the GLB dimensions.
+  // Child-friendly animal sizes.
+  // Giraffe target height: approximately 2 metres.
+  // Scale factors are based on the supplied GLB dimensions.
 
   static const Map<String, double> animalScales = {
-    'lion': 0.424,
-    'elephant': 0.354,
-    'tiger': 0.525,
-    'giraffe': 0.786,
-    'dinosaur': 0.194,
+    'lion': 0.566,
+    'elephant': 0.472,
+    'tiger': 0.700,
+    'giraffe': 1.048,
+    'dinosaur': 0.259,
   };
 
-  // Only the giraffe has a vertically centred model origin.
-  // Its feet need to be moved down to the detected ground.
+  // Vertical positioning adjustments.
+  // The giraffe model has its origin near its centre.
+  // Other models use their existing bottom-origin placement.
 
   static const Map<String, double> animalGroundOffsets = {
     'lion': 0.0,
     'elephant': 0.0,
     'tiger': 0.0,
-    'giraffe': 0.746,
+    'giraffe': 0.995,
     'dinosaur': 0.0,
   };
 
