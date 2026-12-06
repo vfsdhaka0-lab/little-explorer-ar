@@ -40,6 +40,20 @@ class _ARScreenState extends State<ARScreen> {
 
   String selectedAnimal = 'lion';
 
+  // Target heights and scale factors are based on the
+  // dimensions of the five uploaded GLB models.
+  //
+  // These are educational real-world size targets,
+  // not exact measurements of every animal species.
+
+  static const Map<String, double> animalScales = {
+    'lion': 0.679,
+    'elephant': 0.885,
+    'tiger': 0.807,
+    'giraffe': 2.619,
+    'dinosaur': 1.0,
+  };
+
   final Map<String, String> animals = {
     'lion': 'Lion',
     'elephant': 'Elephant',
@@ -94,7 +108,10 @@ class _ARScreenState extends State<ARScreen> {
 
   Future<String> _copyModel(String animal) async {
     final directory = await getApplicationDocumentsDirectory();
-    final modelFile = File('${directory.path}/$animal.glb');
+
+    final modelFile = File(
+      '${directory.path}/$animal.glb',
+    );
 
     if (!await modelFile.exists()) {
       final data = await rootBundle.load(
@@ -293,7 +310,7 @@ class _ARScreenState extends State<ARScreen> {
 
     sessionManager.onInitialize(
       showFeaturePoints: false,
-      showPlanes: true,
+      showPlanes: false,
       showWorldOrigin: false,
       handleTaps: true,
     );
@@ -329,6 +346,7 @@ class _ARScreenState extends State<ARScreen> {
 
     try {
       final modelPath = await _copyModel(selectedAnimal);
+
       final hit = planeHits.first;
 
       final anchor = ARPlaneAnchor(
@@ -342,9 +360,15 @@ class _ARScreenState extends State<ARScreen> {
         throw Exception('Could not create surface anchor.');
       }
 
-      final modelScale = selectedAnimal == 'giraffe'
-          ? 0.15
-          : 0.2;
+      final modelScale = animalScales[selectedAnimal]!;
+
+      // The giraffe GLB has its origin at its centre.
+      // The other four models have their origin near
+      // the bottom of the model.
+      final verticalOffset =
+          selectedAnimal == 'giraffe'
+              ? 2.486
+              : 0.0;
 
       final animalNode = ARNode(
         type: NodeType.fileSystemAppFolderGLB,
@@ -356,7 +380,7 @@ class _ARScreenState extends State<ARScreen> {
         ),
         position: vector.Vector3(
           0.0,
-          0.0,
+          verticalOffset,
           0.0,
         ),
         rotation: vector.Vector4(
