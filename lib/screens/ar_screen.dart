@@ -40,18 +40,26 @@ class _ARScreenState extends State<ARScreen> {
 
   String selectedAnimal = 'lion';
 
-  // Target heights and scale factors are based on the
-  // dimensions of the five uploaded GLB models.
-  //
-  // These are educational real-world size targets,
-  // not exact measurements of every animal species.
+  // Child-friendly target heights converted into
+  // individual scale factors using the GLB dimensions.
 
   static const Map<String, double> animalScales = {
-    'lion': 0.679,
-    'elephant': 0.885,
-    'tiger': 0.807,
-    'giraffe': 2.619,
-    'dinosaur': 1.0,
+    'lion': 0.424,
+    'elephant': 0.354,
+    'tiger': 0.525,
+    'giraffe': 0.786,
+    'dinosaur': 0.194,
+  };
+
+  // Only the giraffe has a vertically centred model origin.
+  // Its feet need to be moved down to the detected ground.
+
+  static const Map<String, double> animalGroundOffsets = {
+    'lion': 0.0,
+    'elephant': 0.0,
+    'tiger': 0.0,
+    'giraffe': 0.746,
+    'dinosaur': 0.0,
   };
 
   final Map<String, String> animals = {
@@ -362,13 +370,8 @@ class _ARScreenState extends State<ARScreen> {
 
       final modelScale = animalScales[selectedAnimal]!;
 
-      // The giraffe GLB has its origin at its centre.
-      // The other four models have their origin near
-      // the bottom of the model.
       final verticalOffset =
-          selectedAnimal == 'giraffe'
-              ? 2.486
-              : 0.0;
+          animalGroundOffsets[selectedAnimal]!;
 
       final animalNode = ARNode(
         type: NodeType.fileSystemAppFolderGLB,
