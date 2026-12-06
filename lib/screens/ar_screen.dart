@@ -42,7 +42,6 @@ class _ARScreenState extends State<ARScreen> {
 
   // Child-friendly target heights.
   // Giraffe target height: approximately 2 metres.
-  // Scale factors use the previously inspected GLB dimensions.
 
   static const Map<String, double> animalScales = {
     'lion': 0.566,
@@ -52,8 +51,7 @@ class _ARScreenState extends State<ARScreen> {
     'dinosaur': 0.259,
   };
 
-  // Giraffe model origin is approximately at its centre.
-  // Other models use their existing bottom-origin placement.
+  // Ground offsets for the animal models.
 
   static const Map<String, double> animalGroundOffsets = {
     'lion': 0.0,
@@ -322,6 +320,7 @@ class _ARScreenState extends State<ARScreen> {
       showPlanes: false,
       showWorldOrigin: false,
       handleTaps: true,
+      lightIntensityMultiplier: 1.5,
     );
 
     // Use native Android model scale factor 1.0.
